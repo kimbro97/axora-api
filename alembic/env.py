@@ -11,8 +11,18 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-from src.main.domain.base import Base
+from src.main.infras.db.base import Base
 from src.main.support.config import settings
+
+# 모든 모델 import — Alembic autogenerate가 감지하려면 반드시 필요
+import src.main.infras.db.platform.company.company_model  # noqa: F401
+import src.main.infras.db.platform.company.company_membership_model  # noqa: F401
+import src.main.infras.db.platform.user.user_model  # noqa: F401
+import src.main.infras.db.platform.agent.agent_model  # noqa: F401
+import src.main.infras.db.platform.project.project_model  # noqa: F401
+import src.main.infras.db.platform.goal.goal_model  # noqa: F401
+import src.main.infras.db.platform.issue.issue_model  # noqa: F401
+import src.main.infras.db.platform.issue_comment.issue_comment_model  # noqa: F401
 
 target_metadata = Base.metadata
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
