@@ -23,6 +23,10 @@ import src.main.infras.db.platform.project.project_model  # noqa: F401
 import src.main.infras.db.platform.goal.goal_model  # noqa: F401
 import src.main.infras.db.platform.issue.issue_model  # noqa: F401
 import src.main.infras.db.platform.issue_comment.issue_comment_model  # noqa: F401
+import src.main.infras.db.platform.heartbeat.heartbeat_run_model  # noqa: F401
+import src.main.infras.db.platform.heartbeat.wakeup_request_model  # noqa: F401
+import src.main.infras.db.platform.heartbeat.agent_runtime_state_model  # noqa: F401
+import src.main.infras.db.platform.heartbeat.activity_log_model  # noqa: F401
 
 target_metadata = Base.metadata
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
