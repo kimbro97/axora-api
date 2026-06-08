@@ -7,6 +7,7 @@ from src.main.interfaces.platform.agent.agent_router import router as agent_rout
 from src.main.interfaces.platform.project.project_router import router as project_router
 from src.main.interfaces.platform.goal.goal_router import router as goal_router
 from src.main.interfaces.platform.issue.issue_router import router as issue_router
+from src.main.interfaces.ws.ws_router import router as ws_router
 
 
 @asynccontextmanager
@@ -24,3 +25,4 @@ app.include_router(agent_router, prefix="/api")
 app.include_router(project_router, prefix="/api")
 app.include_router(goal_router, prefix="/api")
 app.include_router(issue_router, prefix="/api")
+app.include_router(ws_router)

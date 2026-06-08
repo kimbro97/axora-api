@@ -1,7 +1,19 @@
+from arq import ArqRedis, create_pool
+from arq.connections import RedisSettings
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.main.infras.db.database import get_db
+from src.main.support.config import settings
+
+_arq_pool: ArqRedis | None = None
+
+
+async def get_arq() -> ArqRedis:
+    global _arq_pool
+    if _arq_pool is None:
+        _arq_pool = await create_pool(RedisSettings(host=settings.REDIS_HOST, port=settings.REDIS_PORT))
+    return _arq_pool
 from src.main.infras.db.platform.agent.agent_repository import SqlAlchemyAgentRepository
 from src.main.infras.db.platform.company.company_repository import SqlAlchemyCompanyRepository
 from src.main.infras.db.platform.goal.goal_repository import SqlAlchemyGoalRepository
