@@ -1,13 +1,17 @@
 from uuid import UUID
 
+from arq import ArqRedis
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from src.main.domain.platform.agent.agent import AgentStatus
+from src.main.domain.platform.heartbeat.wakeup_request import WakeupRequest
+from src.main.infras.db.platform.heartbeat.wakeup_request_repository import SqlAlchemyWakeupRequestRepository
 from src.main.service.platform.agent.agent_command import RegisterAgentCommand, UpdateAgentCommand
 from src.main.service.platform.agent.agent_service import AgentService
 from src.main.support.api_response import ApiResponse
-from src.main.support.di import get_agent_service
+from src.main.support.di import get_agent_service, get_arq, get_db
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter(prefix="/companies/{company_id}/agents", tags=["agents"])
 
@@ -73,3 +77,16 @@ async def update_agent(
     )
     info = await service.update(command)
     return ApiResponse.ok(info)
+
+
+@router.post("/{agent_id}/wakeup")
+async def wakeup_agent(
+    company_id: UUID,
+    agent_id: UUID,
+    session: AsyncSession = Depends(get_db),
+    arq: ArqRedis = Depends(get_arq),
+) -> ApiResponse:
+    request = WakeupRequest.create(agent_id=agent_id, reason="manual")
+    await SqlAlchemyWakeupRequestRepository(session).save(request)
+    await arq.enqueue_job("run_heartbeat", str(agent_id), str(company_id))
+    return ApiResponse.ok({"wakeup_request_id": str(request.id), "status": "queued"})

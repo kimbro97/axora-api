@@ -12,6 +12,7 @@ class PlatformError(Enum):
     GOAL_NOT_FOUND = (HTTPStatus.NOT_FOUND, "골을 찾을 수 없습니다.")
     ISSUE_NOT_FOUND = (HTTPStatus.NOT_FOUND, "이슈를 찾을 수 없습니다.")
     ISSUE_INVALID_TRANSITION = (HTTPStatus.BAD_REQUEST, "유효하지 않은 상태 전이입니다.")
+    RUN_NOT_FOUND = (HTTPStatus.NOT_FOUND, "실행 기록을 찾을 수 없습니다.")
 
     def __init__(self, status: HTTPStatus, message: str):
         self.status = status

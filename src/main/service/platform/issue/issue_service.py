@@ -13,6 +13,10 @@ class IssueService:
         self.issue_repository: IssueRepository = repo
         self.goal_repository: GoalRepository = goal_repo
 
+    async def checkout(self, agent_id: UUID, run_id: UUID) -> IssueInfo | None:
+        issue = await self.issue_repository.checkout_issue(agent_id, run_id)
+        return IssueInfo.from_domain(issue) if issue else None
+
     async def create(self, command: CreateIssueCommand) -> IssueInfo:
         goal = await self.goal_repository.find_by_id(command.goal_id)
         if not goal or goal.company_id != command.company_id:

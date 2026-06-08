@@ -52,6 +52,17 @@ class AgentService:
         agent = await self.agent_repository.save(agent)
         return AgentInfo.from_domain(agent)
 
+    async def enforce_budget(self, agent_id: UUID) -> bool:
+        """예산 초과 시 에이전트를 paused 처리하고 True 반환. 정상이면 False."""
+        agent = await self.agent_repository.find_by_id(agent_id)
+        if not agent or not agent.over_budget():
+            return False
+        agent.status = "paused"
+        agent.paused_at = datetime.now(UTC)
+        agent.pause_reason = "월 예산 초과"
+        await self.agent_repository.save(agent)
+        return True
+
     async def pause(self, command: PauseAgentCommand) -> AgentInfo:
         agent = await self.agent_repository.find_by_id(command.agent_id)
         if not agent or agent.company_id != command.company_id:
